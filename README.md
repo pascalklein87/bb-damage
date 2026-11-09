@@ -19,7 +19,6 @@ bb-damage-engine's browser JS at `/bb-damage-engine/<path>`.
   inflicts and adds one thrust per injury the target carries
   (perforate_skill.nut:79-104).
 - `/spec` - the plain-English damage calculation spec
-- `/cache` - simulation result cache view
 - `/bb-damage-engine/<path>` - bb-damage-engine's browser JS
 - legacy 301s: `/damage-calculator*` and `/calculator` -> `/`
 
@@ -45,7 +44,11 @@ with the weapon's default attack, a skill without a list (Destroy Armor) never.
   change the calc's output. `show_in_calculator=0` also excludes Split Shield.
 - `enemy`, `enemy_armor_loadout`, `enemy_perk`, `enemy_skill_resistance` (keyed by
   skill slug), `attacker_buff` - no `bb_data` equivalent.
-- `cache` - calculator results.
+- `cache` - calculator results, one row per canonical calculator URL.
+- `calculation_log` (`requested_at` naive UTC, `url`, `cache_hit`, `duration_ms`) - one
+  row per calculation run (engine/calculation_log.py). Both are shown only on the
+  private admin Damage page (editor.bloodngold.com `/admin/<token>/damage`); the site
+  itself has no cache or log page.
 
 ## Deviations from BB
 

@@ -36,7 +36,7 @@ def create_app():
         return {'tabs_js_url': os.environ.get(
             'TABS_JS_URL', 'https://bloodngold.com/static/tabs.js')}
 
-    # Calculator at / and the cache view at /cache (tools_bp has no url_prefix).
+    # Calculator at / (tools_bp has no url_prefix).
     from tools.routes import tools_bp
     app.register_blueprint(tools_bp)
 
@@ -68,10 +68,6 @@ def create_app():
     def legacy_calculator():
         qs = request.query_string.decode()
         return redirect('/?' + qs if qs else '/', code=301)
-
-    @app.route('/damage-calculator/cache')
-    def legacy_cache():
-        return redirect('/cache', code=301)
 
     @app.route('/calculator', strict_slashes=False)
     def legacy_calculator_short():

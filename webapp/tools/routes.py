@@ -1,8 +1,10 @@
 import re
+import time
 
 from flask import Blueprint, render_template, request
 from bb_damage_engine import nimble_multiplier
 from engine.cache import get_cached, set_cached
+from engine.calculation_log import log_calculation
 from .simulator import simulate_hits_to_kill
 from engine.data import (WEAPONS, ENEMIES, ARMOR_LOADOUTS,
                          ENEMY_RESISTANCES,
@@ -232,32 +234,6 @@ def _enrich_enemies(enemies):
                            racial_resistances=res_list,
                            racial_immunities=immunities))
     return result
-
-
-@tools_bp.route('/cache')
-def cache_view():
-    import json as _json
-    from engine.db import get_connection
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute('SELECT id, hash, json, url, count, last_used, num_simulations FROM cache ORDER BY last_used DESC')
-    raw = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    rows = []
-    for r in raw:
-        parsed = _json.loads(r['json'])
-        rows.append({
-            'id': r['id'],
-            'hash': r['hash'],
-            'url': r['url'],
-            'json_size': len(r['json']),
-            'avg_hits': parsed['avg_hits_to_kill'],
-            'count': r['count'],
-            'last_used': r['last_used'],
-            'num_simulations': r['num_simulations'],
-        })
-    return render_template('tools/cache_view.html', rows=rows)
 
 
 def _calc_input_error(message):
@@ -601,7 +577,8 @@ def damage_calculator():
     enemy_res = ENEMY_RESISTANCES[enemy['id']]
     skill_resistance = enemy_res.get(skill['resistance_slug'], 1.0)
 
-    # Check cache
+    # Check cache (timed together with the simulation for the calculation_log row)
+    started = time.perf_counter()
     cached = get_cached(cache_url)
     if cached:
         hits_to_kill = cached
@@ -634,6 +611,8 @@ def damage_calculator():
 
         set_cached(cache_url, hits_to_kill,
                    num_simulations=hits_to_kill['actual_simulations'])
+    log_calculation(cache_url, cached is not None,
+                    int((time.perf_counter() - started) * 1000))
 
     # Count armor combinations
     armor_combos = 0
