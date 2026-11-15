@@ -30,4 +30,9 @@ Open work only. A finished item is deleted.
   not clear the cache although the page says it does. Both proposed
   2026-10-16, no GO yet.
 
+- engine/data.py:304-310 loads WEAPONS, ENEMIES, ARMOR_LOADOUTS, ENEMY_PERKS,
+  ENEMY_RESISTANCES, ATTACKER_BUFFS and INJURY_POOLS once at import (root README
+  "No cache"), so a bb_data / bb_damage fix only shows after a gunicorn restart.
+  Fix: each route calls the load_* functions per request. Needs GO.
+
 - Visitor session cookie: wire the shared `bng-session` Flask hook into this app (cookie `bng_session`, table `bng_web.session`, a session ends after 1 hour without a request). The full plan is bb-seeds/todos.md item 7.
