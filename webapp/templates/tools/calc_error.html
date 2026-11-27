@@ -8,3 +8,9 @@
 <p>This link is not a valid calculator setup: {{ message }}</p>
 <p><a href="/">Open the damage calculator</a></p>
 {% endblock %}
+
+{% block scripts %}
+{# Cross-site live badge (no tab bar on this error page). Hosted once on bloodngold.com. #}
+<script>window.BNG_TAB = 'damage'; window.BNG_NO_TABBAR = true;</script>
+<script defer src="{{ tabs_js_url }}?v={{ cache_bust }}"></script>
+{% endblock %}
